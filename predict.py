@@ -23,13 +23,17 @@ def toss_card(venue_matches, pitch):
     used_similar = len(similar) >= 10
     outcomes = [row["bat_won"] for row in (similar if used_similar else decisive)]
     wins, total = sum(outcomes), len(outcomes)
-    low, high = beta.ppf([0.05, 0.95], 1 + wins, 1 + total - wins)
-    choice = "No strong preference"
-    if total >= 10:
-        if low > 0.5:
-            choice = "Bat first"
-        elif high < 0.5:
-            choice = "Field first"
+    bat_support = beta.sf(0.5, 1 + wins, 1 + total - wins)
+    direction = "Bat first" if bat_support >= 0.5 else "Field first"
+    support = max(bat_support, 1 - bat_support)
+    if total < 5:
+        choice = "Too few venue matches"
+    elif total >= 10 and support > 0.95:
+        choice = direction
+    elif support >= 0.60:
+        choice = f"Lean {direction.lower()}"
+    else:
+        choice = "Little venue edge"
     return {
         "suggestion": choice, "matches": total, "bat_first_wins": int(wins),
         "bat_first_win_share": wins / total if total else None,

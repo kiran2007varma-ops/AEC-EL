@@ -1,5 +1,6 @@
 """Streamlit pitch forecast and held-out evaluation."""
 
+from collections import Counter
 from datetime import date, timedelta
 import json
 
@@ -33,11 +34,13 @@ with predict_tab:
     matches = [row for row in model["history"] if row["competition"] == competition]
     known_venues = {row["ground"]: row["venue"] for row in matches}
     venue_options = sorted(known_venues.values())
+    most_played_ground = Counter(row["ground"] for row in matches).most_common(1)[0][0]
+    default_venue = known_venues[most_played_ground]
     team_options = sorted({row[side] for row in matches for side in ("batting", "bowling")})
     min_day = date.fromisoformat(model["calibration_through"]) + timedelta(days=1)
     default_day = date.fromisoformat(model["last_match"]) + timedelta(days=1)
     ground_col, date_col = st.columns([2, 1])
-    venue = ground_col.selectbox("Venue", venue_options)
+    venue = ground_col.selectbox("Venue", venue_options, index=venue_options.index(default_venue))
     day = date_col.date_input("Match date", default_day, min_value=min_day, max_value=default_day + timedelta(days=3650))
     team_a_col, team_b_col = st.columns(2)
     team_a = team_a_col.selectbox("Team A", team_options, index=len(team_options) - 1)
@@ -80,6 +83,8 @@ with predict_tab:
                 scope = " with this pitch label" if strategy["same_pitch_category"] else ""
                 third.caption(f"Batting first won {strategy['bat_first_wins']} of {strategy['matches']} "
                               f"decisive recent matches{scope} at this venue in this competition.")
+            else:
+                third.caption("No decisive earlier matches at this venue in this competition.")
             st.caption(f"Venue history used · {result['venue_recent_matches']} eligible matches before {day:%d %b %Y}")
 
             probability_col, explanation_col = st.columns(2)

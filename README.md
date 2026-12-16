@@ -15,11 +15,17 @@ The weather-free random forest scored 0.254 macro-F1. The score range covered 73
 
 ## Run the prototype
 
-From PowerShell in this directory, with the provided model in `artifacts/`:
+On Windows, install Git and 64-bit Python 3.12. For a first-time setup, run these commands in PowerShell:
 
 ```powershell
+git clone https://github.com/kiran2007varma-ops/AEC-EL.git
+cd AEC-EL
+py -3.12 -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt
 .venv/Scripts/python.exe -m streamlit run app.py
 ```
+
+Open [http://localhost:8501](http://localhost:8501) on the laptop running the app. The repository includes the trained model in `artifacts/`, so the forecast runs without downloading the training data. For an existing checkout, run `git pull` from the project folder and launch Streamlit again.
 
 For a command-line prediction, supply a date after the model’s calibration period. The app selects a date within that range automatically.
 
@@ -50,7 +56,7 @@ The weather fetch reports grounds the public API could not serve. The evaluation
 - **Pitch labels.** The pipeline compares first-innings scoring rate and boundary rate with the most recent 300 earlier matches in that competition. A mean standardized deviation of at least +0.55 yields Batting-friendly. Scores between −0.55 and +0.55 yield Balanced. In lower-scoring innings, a style must take at least two wickets from at least 12 legal deliveries with a smoothed wicket rate at least 1.5 percentage points above the other style. This adjusts for how often each style was used. Bowling-style coverage must meet the checks in [cricket_data.py](cricket_data.py). Ambiguous low-scoring innings are left unlabeled and can still train the score model. These are match-derived proxies for playing conditions.
 - **Pre-toss inputs.** The model uses recent venue scoring, boundaries, wicket and bowling-style history, the two teams’ earlier batting and bowling records, competition, season and optionally previous-day weather. Each historical feature uses strictly earlier match dates. The score forecast assumes a scheduled 20-over match and treats the two teams symmetrically because the batting order is unknown. DLS-affected, incomplete and invalid first innings are excluded.
 - **Model selection.** Logistic regression, random forest and XGBoost compete for pitch classification. Ridge, random forest and XGBoost compete for score regression. The oldest dates fit the models and the next dates select their settings. Each selected candidate is refit on both periods before calibration. A separate window estimates score intervals and adjusts class probabilities using empirical class frequencies and venue priors. The newest dates are held out from fitting, selection and calibration. The initial holdout results were reviewed before revising the pipeline, so the final run on the same dates is a development comparison. Both runs are saved under `artifacts/`. The evaluation contains venue and majority baselines, class-level results, confusion matrices, competition-specific results and measured score-range coverage.
-- **Toss suggestion.** The demo uses decisive results from up to 30 earlier matches at the ground in that competition. It focuses on the predicted pitch category when at least 10 of those matches share that label. A directional call requires at least 10 decisions and a Bayesian 90% interval for the batting-first win share entirely on one side of 50%. The observed share can reflect team strength and selection effects.
+- **Toss suggestion.** The demo uses decisive results from up to 30 earlier matches at the ground in that competition. It focuses on the predicted pitch category when at least 10 of those matches share that label. With at least five decisions, it shows a lean when the posterior probability of one side having the higher historical win share reaches 60%. A firm call still requires at least 10 decisions and more than 95% posterior support. The observed share can reflect team strength and selection effects.
 
 ## Sources
 

@@ -1,0 +1,836 @@
+{
+  "label_threshold": 0.55,
+  "pitch_class_order": [
+    "Batting-friendly",
+    "Balanced",
+    "Pace-assisting",
+    "Spin-assisting"
+  ],
+  "split_periods": {
+    "train": {
+      "from": "2005-02-17",
+      "through": "2023-10-31",
+      "matches": 2718,
+      "labeled_matches": 2083,
+      "weather_matches": 368
+    },
+    "validation": {
+      "from": "2023-11-02",
+      "through": "2024-11-22",
+      "matches": 587,
+      "labeled_matches": 460,
+      "weather_matches": 30
+    },
+    "calibration": {
+      "from": "2024-11-23",
+      "through": "2025-07-25",
+      "matches": 408,
+      "labeled_matches": 328,
+      "weather_matches": 25
+    },
+    "test": {
+      "from": "2025-07-26",
+      "through": "2026-12-16",
+      "matches": 818,
+      "labeled_matches": 600,
+      "weather_matches": 45
+    }
+  },
+  "coverage": {
+    "IPL": {
+      "matches": 1197,
+      "labeled": 974,
+      "typed_ball_share": 0.8401874060347541,
+      "weather_matches": 419
+    },
+    "T20I": {
+      "matches": 3334,
+      "labeled": 2497,
+      "typed_ball_share": 0.7257860772009018,
+      "weather_matches": 49
+    }
+  },
+  "classification": {
+    "champion": "Random forest + weather",
+    "without_weather": "Random forest",
+    "test": {
+      "Majority class": {
+        "accuracy": 0.5316666666666666,
+        "macro_f1": 0.1735582154515778,
+        "log_loss": 0.9692795033097116,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 233.0
+          },
+          "Balanced": {
+            "precision": 0.5316666666666666,
+            "recall": 1.0,
+            "f1-score": 0.6942328618063112,
+            "support": 319.0
+          },
+          "Pace-assisting": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 31.0
+          },
+          "Spin-assisting": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 17.0
+          },
+          "accuracy": 0.5316666666666666,
+          "macro avg": {
+            "precision": 0.13291666666666666,
+            "recall": 0.25,
+            "f1-score": 0.1735582154515778,
+            "support": 600.0
+          },
+          "weighted avg": {
+            "precision": 0.2826694444444444,
+            "recall": 0.5316666666666666,
+            "f1-score": 0.3691004715270221,
+            "support": 600.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            233,
+            0,
+            0
+          ],
+          [
+            0,
+            319,
+            0,
+            0
+          ],
+          [
+            0,
+            31,
+            0,
+            0
+          ],
+          [
+            0,
+            17,
+            0,
+            0
+          ]
+        ]
+      },
+      "Venue prior": {
+        "accuracy": 0.5333333333333333,
+        "macro_f1": 0.25450154899281646,
+        "log_loss": 0.949685811615908,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.46405228758169936,
+            "recall": 0.30472103004291845,
+            "f1-score": 0.36787564766839376,
+            "support": 233.0
+          },
+          "Balanced": {
+            "precision": 0.5570469798657718,
+            "recall": 0.780564263322884,
+            "f1-score": 0.6501305483028721,
+            "support": 319.0
+          },
+          "Pace-assisting": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 31.0
+          },
+          "Spin-assisting": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 17.0
+          },
+          "accuracy": 0.5333333333333333,
+          "macro avg": {
+            "precision": 0.2552748168618678,
+            "recall": 0.2713213233414506,
+            "f1-score": 0.25450154899281646,
+            "support": 600.0
+          },
+          "weighted avg": {
+            "precision": 0.4763702826395286,
+            "recall": 0.5333333333333333,
+            "f1-score": 0.48851111802558655,
+            "support": 600.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            71,
+            162,
+            0,
+            0
+          ],
+          [
+            70,
+            249,
+            0,
+            0
+          ],
+          [
+            9,
+            22,
+            0,
+            0
+          ],
+          [
+            3,
+            14,
+            0,
+            0
+          ]
+        ]
+      },
+      "Logistic regression": {
+        "accuracy": 0.24,
+        "macro_f1": 0.18016887833576728,
+        "log_loss": 1.5303853407341363,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.5227272727272727,
+            "recall": 0.3948497854077253,
+            "f1-score": 0.44987775061124696,
+            "support": 233.0
+          },
+          "Balanced": {
+            "precision": 0.5526315789473685,
+            "recall": 0.13166144200626959,
+            "f1-score": 0.21265822784810126,
+            "support": 319.0
+          },
+          "Pace-assisting": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 31.0
+          },
+          "Spin-assisting": {
+            "precision": 0.03058103975535168,
+            "recall": 0.5882352941176471,
+            "f1-score": 0.05813953488372093,
+            "support": 17.0
+          },
+          "accuracy": 0.24,
+          "macro avg": {
+            "precision": 0.2764849728574982,
+            "recall": 0.2786866303829105,
+            "f1-score": 0.18016887833576728,
+            "support": 600.0
+          },
+          "weighted avg": {
+            "precision": 0.49767467650917674,
+            "recall": 0.24,
+            "f1-score": 0.2894131044483135,
+            "support": 600.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            92,
+            27,
+            7,
+            107
+          ],
+          [
+            76,
+            42,
+            13,
+            188
+          ],
+          [
+            4,
+            5,
+            0,
+            22
+          ],
+          [
+            4,
+            2,
+            1,
+            10
+          ]
+        ],
+        "validation_macro_f1": 0.3034567671786893,
+        "temperature": 1.0
+      },
+      "Random forest": {
+        "accuracy": 0.33166666666666667,
+        "macro_f1": 0.24067382235256826,
+        "log_loss": 1.2774349590017682,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.47388059701492535,
+            "recall": 0.5450643776824035,
+            "f1-score": 0.5069860279441117,
+            "support": 233.0
+          },
+          "Balanced": {
+            "precision": 0.6213592233009708,
+            "recall": 0.2006269592476489,
+            "f1-score": 0.3033175355450237,
+            "support": 319.0
+          },
+          "Pace-assisting": {
+            "precision": 0.12,
+            "recall": 0.0967741935483871,
+            "f1-score": 0.10714285714285714,
+            "support": 31.0
+          },
+          "Spin-assisting": {
+            "precision": 0.024509803921568627,
+            "recall": 0.29411764705882354,
+            "f1-score": 0.04524886877828054,
+            "support": 17.0
+          },
+          "accuracy": 0.33166666666666667,
+          "macro avg": {
+            "precision": 0.30993740605936615,
+            "recall": 0.28414579438431575,
+            "f1-score": 0.24067382235256826,
+            "support": 600.0
+          },
+          "weighted avg": {
+            "precision": 0.5212740633402566,
+            "recall": 0.33166666666666667,
+            "f1-score": 0.3649611628174999,
+            "support": 600.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            127,
+            35,
+            6,
+            65
+          ],
+          [
+            119,
+            64,
+            14,
+            122
+          ],
+          [
+            14,
+            2,
+            3,
+            12
+          ],
+          [
+            8,
+            2,
+            2,
+            5
+          ]
+        ],
+        "validation_macro_f1": 0.32342333404639445,
+        "temperature": 0.7
+      },
+      "XGBoost": {
+        "accuracy": 0.335,
+        "macro_f1": 0.2140454640723938,
+        "log_loss": 1.2652409076690674,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.45228215767634855,
+            "recall": 0.4678111587982833,
+            "f1-score": 0.459915611814346,
+            "support": 233.0
+          },
+          "Balanced": {
+            "precision": 0.5235294117647059,
+            "recall": 0.27899686520376177,
+            "f1-score": 0.36400817995910023,
+            "support": 319.0
+          },
+          "Pace-assisting": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 31.0
+          },
+          "Spin-assisting": {
+            "precision": 0.01775147928994083,
+            "recall": 0.17647058823529413,
+            "f1-score": 0.03225806451612903,
+            "support": 17.0
+          },
+          "accuracy": 0.335,
+          "macro avg": {
+            "precision": 0.24839076218274883,
+            "recall": 0.2308196530593348,
+            "f1-score": 0.2140454640723938,
+            "support": 600.0
+          },
+          "weighted avg": {
+            "precision": 0.45448233373243224,
+            "recall": 0.335,
+            "f1-score": 0.373045556760783,
+            "support": 600.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            109,
+            68,
+            2,
+            54
+          ],
+          [
+            113,
+            89,
+            16,
+            101
+          ],
+          [
+            13,
+            7,
+            0,
+            11
+          ],
+          [
+            6,
+            6,
+            2,
+            3
+          ]
+        ],
+        "validation_macro_f1": 0.3062757384360353,
+        "temperature": 0.7
+      },
+      "Logistic regression + weather": {
+        "accuracy": 0.25,
+        "macro_f1": 0.19957437148671753,
+        "log_loss": 1.454089164463465,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.5227272727272727,
+            "recall": 0.3948497854077253,
+            "f1-score": 0.44987775061124696,
+            "support": 233.0
+          },
+          "Balanced": {
+            "precision": 0.5581395348837209,
+            "recall": 0.15047021943573669,
+            "f1-score": 0.23703703703703705,
+            "support": 319.0
+          },
+          "Pace-assisting": {
+            "precision": 0.058823529411764705,
+            "recall": 0.06451612903225806,
+            "f1-score": 0.06153846153846154,
+            "support": 31.0
+          },
+          "Spin-assisting": {
+            "precision": 0.02631578947368421,
+            "recall": 0.47058823529411764,
+            "f1-score": 0.04984423676012461,
+            "support": 17.0
+          },
+          "accuracy": 0.25,
+          "macro avg": {
+            "precision": 0.29150153162411063,
+            "recall": 0.2701060922924594,
+            "f1-score": 0.19957437148671753,
+            "support": 600.0
+          },
+          "weighted avg": {
+            "precision": 0.5035214400102981,
+            "recall": 0.25,
+            "f1-score": 0.30531895839974965,
+            "support": 600.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            92,
+            30,
+            12,
+            99
+          ],
+          [
+            76,
+            48,
+            18,
+            177
+          ],
+          [
+            4,
+            5,
+            2,
+            20
+          ],
+          [
+            4,
+            3,
+            2,
+            8
+          ]
+        ],
+        "validation_macro_f1": 0.29923108524610054,
+        "temperature": 1.2
+      },
+      "Random forest + weather": {
+        "accuracy": 0.3333333333333333,
+        "macro_f1": 0.23437009202416756,
+        "log_loss": 1.2862713498012908,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.48518518518518516,
+            "recall": 0.5622317596566524,
+            "f1-score": 0.5208747514910537,
+            "support": 233.0
+          },
+          "Balanced": {
+            "precision": 0.6138613861386139,
+            "recall": 0.19435736677115986,
+            "f1-score": 0.29523809523809524,
+            "support": 319.0
+          },
+          "Pace-assisting": {
+            "precision": 0.09523809523809523,
+            "recall": 0.06451612903225806,
+            "f1-score": 0.07692307692307693,
+            "support": 31.0
+          },
+          "Spin-assisting": {
+            "precision": 0.02403846153846154,
+            "recall": 0.29411764705882354,
+            "f1-score": 0.044444444444444446,
+            "support": 17.0
+          },
+          "accuracy": 0.3333333333333333,
+          "macro avg": {
+            "precision": 0.3045807820250889,
+            "recall": 0.2788057256297235,
+            "f1-score": 0.23437009202416756,
+            "support": 600.0
+          },
+          "weighted avg": {
+            "precision": 0.5203849418748347,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.3644749006975647,
+            "support": 600.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            131,
+            34,
+            3,
+            65
+          ],
+          [
+            118,
+            62,
+            14,
+            125
+          ],
+          [
+            13,
+            3,
+            2,
+            13
+          ],
+          [
+            8,
+            2,
+            2,
+            5
+          ]
+        ],
+        "validation_macro_f1": 0.3271488941208408,
+        "temperature": 0.7
+      },
+      "XGBoost + weather": {
+        "accuracy": 0.31333333333333335,
+        "macro_f1": 0.2056321928662354,
+        "log_loss": 1.3041075468063354,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.4388185654008439,
+            "recall": 0.44635193133047213,
+            "f1-score": 0.4425531914893617,
+            "support": 233.0
+          },
+          "Balanced": {
+            "precision": 0.5369127516778524,
+            "recall": 0.2507836990595611,
+            "f1-score": 0.3418803418803419,
+            "support": 319.0
+          },
+          "Pace-assisting": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 31.0
+          },
+          "Spin-assisting": {
+            "precision": 0.02072538860103627,
+            "recall": 0.23529411764705882,
+            "f1-score": 0.0380952380952381,
+            "support": 17.0
+          },
+          "accuracy": 0.31333333333333335,
+          "macro avg": {
+            "precision": 0.24911417641993314,
+            "recall": 0.233107437009273,
+            "f1-score": 0.2056321928662354,
+            "support": 600.0
+          },
+          "weighted avg": {
+            "precision": 0.4564537085497486,
+            "recall": 0.31333333333333335,
+            "f1-score": 0.35470390287411563,
+            "support": 600.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            104,
+            61,
+            2,
+            66
+          ],
+          [
+            112,
+            80,
+            17,
+            110
+          ],
+          [
+            15,
+            3,
+            0,
+            13
+          ],
+          [
+            6,
+            5,
+            2,
+            4
+          ]
+        ],
+        "validation_macro_f1": 0.30886173474251233,
+        "temperature": 0.7
+      }
+    }
+  },
+  "regression": {
+    "champion": "XGBoost",
+    "without_weather": "XGBoost",
+    "test": {
+      "Venue average": {
+        "mae": 37.43666795766542,
+        "rmse": 47.036280701033824
+      },
+      "Ridge": {
+        "mae": 35.883254882220974,
+        "rmse": 45.84329207818665,
+        "validation_mae": 34.05775411499728
+      },
+      "Random forest": {
+        "mae": 36.34457618697318,
+        "rmse": 46.304810871447124,
+        "validation_mae": 34.20649231153856
+      },
+      "XGBoost": {
+        "mae": 36.86275100708008,
+        "rmse": 46.9767951965332,
+        "validation_mae": 33.946937561035156
+      },
+      "Ridge + weather": {
+        "mae": 35.87790070501476,
+        "rmse": 45.854202324960376,
+        "validation_mae": 34.052127430083715
+      },
+      "Random forest + weather": {
+        "mae": 36.446910029880094,
+        "rmse": 46.41532749979604,
+        "validation_mae": 34.24494109861956
+      },
+      "XGBoost + weather": {
+        "mae": 36.85920715332031,
+        "rmse": 47.25988006591797,
+        "validation_mae": 34.03010559082031
+      }
+    },
+    "interval": {
+      "target_coverage": 0.8,
+      "radius_runs": 52.96044921875,
+      "test_coverage": 0.7518337408312958
+    }
+  },
+  "sources_sha256": {
+    "ipl_json.zip": "46ff2f5e41147510a55502e52ea8761b216a319974cad907d6ff2d8c2d4be495",
+    "t20s_male_json.zip": "f081d6cd57623356e94c66153628e8e6c8904a4b8c7441f272e9f27eaed71016",
+    "player_meta.csv": "e3488fc62bc02a740a3afd0618d751b71920fe8cf9023631a37b923283056718",
+    "weather.csv": "e22a4d593cfb0ad5bc08636489b9796a077ef56026f2cfe0bd73b939573d1847"
+  },
+  "by_competition": {
+    "IPL": {
+      "classifier": {
+        "accuracy": 0.48484848484848486,
+        "macro_f1": 0.23436079287143116,
+        "log_loss": 1.1593499880140534,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.46875,
+            "recall": 1.0,
+            "f1-score": 0.6382978723404256,
+            "support": 30.0
+          },
+          "Balanced": {
+            "precision": 1.0,
+            "recall": 0.04,
+            "f1-score": 0.07692307692307693,
+            "support": 25.0
+          },
+          "Pace-assisting": {
+            "precision": 1.0,
+            "recall": 0.125,
+            "f1-score": 0.2222222222222222,
+            "support": 8.0
+          },
+          "Spin-assisting": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 3.0
+          },
+          "accuracy": 0.48484848484848486,
+          "macro avg": {
+            "precision": 0.6171875,
+            "recall": 0.29125,
+            "f1-score": 0.23436079287143116,
+            "support": 66.0
+          },
+          "weighted avg": {
+            "precision": 0.7130681818181818,
+            "recall": 0.48484848484848486,
+            "f1-score": 0.34620895259193135,
+            "support": 66.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            30,
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            1,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            1,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "regressor": {
+        "mae": 34.21029281616211,
+        "rmse": 40.90597152709961
+      }
+    },
+    "T20I": {
+      "classifier": {
+        "accuracy": 0.3146067415730337,
+        "macro_f1": 0.22377221839128258,
+        "log_loss": 1.3019582596851065,
+        "per_class": {
+          "Batting-friendly": {
+            "precision": 0.49029126213592233,
+            "recall": 0.4975369458128079,
+            "f1-score": 0.4938875305623472,
+            "support": 203.0
+          },
+          "Balanced": {
+            "precision": 0.61,
+            "recall": 0.20748299319727892,
+            "f1-score": 0.3096446700507614,
+            "support": 294.0
+          },
+          "Pace-assisting": {
+            "precision": 0.05,
+            "recall": 0.043478260869565216,
+            "f1-score": 0.046511627906976744,
+            "support": 23.0
+          },
+          "Spin-assisting": {
+            "precision": 0.02403846153846154,
+            "recall": 0.35714285714285715,
+            "f1-score": 0.04504504504504504,
+            "support": 14.0
+          },
+          "accuracy": 0.3146067415730337,
+          "macro avg": {
+            "precision": 0.2935824309185959,
+            "recall": 0.2764102642556273,
+            "f1-score": 0.22377221839128258,
+            "support": 534.0
+          },
+          "weighted avg": {
+            "precision": 0.5250106080058627,
+            "recall": 0.3146067415730337,
+            "f1-score": 0.3614140445160514,
+            "support": 534.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            101,
+            34,
+            3,
+            65
+          ],
+          [
+            94,
+            61,
+            14,
+            125
+          ],
+          [
+            6,
+            3,
+            1,
+            13
+          ],
+          [
+            5,
+            2,
+            2,
+            5
+          ]
+        ]
+      },
+      "regressor": {
+        "mae": 37.1148567199707,
+        "rmse": 47.513458251953125
+      }
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "test_from": "2025-01-01",
+  "test_through": "2026-12-16",
+  "profile": [
+    {
+      "competition": "IPL",
+      "phase": "Death overs",
+      "metric": "scoring",
+      "innings": 139,
+      "deliveries": 4067,
+      "model_mae": 2.2411396463611974,
+      "venue_mae": 2.22692826934205
+    },
+    {
+      "competition": "IPL",
+      "phase": "Middle overs",
+      "metric": "scoring",
+      "innings": 140,
+      "deliveries": 7555,
+      "model_mae": 1.5713020616872582,
+      "venue_mae": 1.6632585585667252
+    },
+    {
+      "competition": "IPL",
+      "phase": "Powerplay",
+      "metric": "scoring",
+      "innings": 140,
+      "deliveries": 5040,
+      "model_mae": 2.0334008939577943,
+      "venue_mae": 2.211989599504144
+    },
+    {
+      "competition": "T20I",
+      "phase": "Death overs",
+      "metric": "scoring",
+      "innings": 956,
+      "deliveries": 27582,
+      "model_mae": 2.601215782229714,
+      "venue_mae": 2.650980809885096
+    },
+    {
+      "competition": "T20I",
+      "phase": "Middle overs",
+      "metric": "scoring",
+      "innings": 987,
+      "deliveries": 52902,
+      "model_mae": 1.8048573691746577,
+      "venue_mae": 1.8450203008434634
+    },
+    {
+      "competition": "T20I",
+      "phase": "Powerplay",
+      "metric": "scoring",
+      "innings": 987,
+      "deliveries": 35532,
+      "model_mae": 1.919768912909469,
+      "venue_mae": 1.9744861781229444
+    },
+    {
+      "competition": "IPL",
+      "phase": "Death overs",
+      "metric": "pace",
+      "innings": 139,
+      "deliveries": 3183,
+      "model_mae": 4.066908093392616,
+      "venue_mae": 4.099297316564257
+    },
+    {
+      "competition": "IPL",
+      "phase": "Middle overs",
+      "metric": "pace",
+      "innings": 136,
+      "deliveries": 3175,
+      "model_mae": 3.2626875922295833,
+      "venue_mae": 3.285518936321921
+    },
+    {
+      "competition": "IPL",
+      "phase": "Powerplay",
+      "metric": "pace",
+      "innings": 140,
+      "deliveries": 4260,
+      "model_mae": 2.928612436663494,
+      "venue_mae": 2.894472494558319
+    },
+    {
+      "competition": "T20I",
+      "phase": "Death overs",
+      "metric": "pace",
+      "innings": 860,
+      "deliveries": 15749,
+      "model_mae": 4.8792442958038675,
+      "venue_mae": 5.01492752452058
+    },
+    {
+      "competition": "T20I",
+      "phase": "Middle overs",
+      "metric": "pace",
+      "innings": 834,
+      "deliveries": 16723,
+      "model_mae": 3.6385970385969224,
+      "venue_mae": 3.7066011712536913
+    },
+    {
+      "competition": "T20I",
+      "phase": "Powerplay",
+      "metric": "pace",
+      "innings": 907,
+      "deliveries": 21660,
+      "model_mae": 3.251223754182735,
+      "venue_mae": 3.2817084932748144
+    },
+    {
+      "competition": "IPL",
+      "phase": "Death overs",
+      "metric": "spin",
+      "innings": 72,
+      "deliveries": 488,
+      "model_mae": 8.572473085472849,
+      "venue_mae": 8.543940387065259
+    },
+    {
+      "competition": "IPL",
+      "phase": "Middle overs",
+      "metric": "spin",
+      "innings": 122,
+      "deliveries": 2892,
+      "model_mae": 2.79393815071601,
+      "venue_mae": 2.817725510693228
+    },
+    {
+      "competition": "IPL",
+      "phase": "Powerplay",
+      "metric": "spin",
+      "innings": 41,
+      "deliveries": 318,
+      "model_mae": 4.665521613655548,
+      "venue_mae": 4.273832724731183
+    },
+    {
+      "competition": "T20I",
+      "phase": "Death overs",
+      "metric": "spin",
+      "innings": 259,
+      "deliveries": 2175,
+      "model_mae": 8.359516080942527,
+      "venue_mae": 8.551441903866802
+    },
+    {
+      "competition": "T20I",
+      "phase": "Middle overs",
+      "metric": "spin",
+      "innings": 510,
+      "deliveries": 10199,
+      "model_mae": 3.7724556165200904,
+      "venue_mae": 3.7911365377186335
+    },
+    {
+      "competition": "T20I",
+      "phase": "Powerplay",
+      "metric": "spin",
+      "innings": 295,
+      "deliveries": 3048,
+      "model_mae": 5.421506970948729,
+      "venue_mae": 5.365792473668898
+    }
+  ],
+  "toss": [
+    {
+      "competition": "IPL",
+      "action": "bat",
+      "matches": 24,
+      "model_brier": 0.2799737708716065,
+      "venue_brier": 0.260871925832804,
+      "model_log_loss": 0.7575154360585667,
+      "venue_log_loss": 0.7151244783434855
+    },
+    {
+      "competition": "IPL",
+      "action": "field",
+      "matches": 114,
+      "model_brier": 0.25121154639959614,
+      "venue_brier": 0.24982349389451053,
+      "model_log_loss": 0.6956542784721357,
+      "venue_log_loss": 0.6927687458971158
+    },
+    {
+      "competition": "T20I",
+      "action": "bat",
+      "matches": 452,
+      "model_brier": 0.21081414542826063,
+      "venue_brier": 0.25619269893603874,
+      "model_log_loss": 0.608675356416574,
+      "venue_log_loss": 0.7057364100463163
+    },
+    {
+      "competition": "T20I",
+      "action": "field",
+      "matches": 527,
+      "model_brier": 0.22279104639619624,
+      "venue_brier": 0.2547814650342649,
+      "model_log_loss": 0.6352924802798757,
+      "venue_log_loss": 0.7032834389818015
+    }
+  ],
+  "bootstrap_replicates": 80
+}

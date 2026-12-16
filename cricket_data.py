@@ -15,6 +15,7 @@ import pandas as pd
 ARCHIVES = {"IPL": "ipl_json.zip", "T20I": "t20s_male_json.zip"}
 CLASSES = ("Batting-friendly", "Balanced", "Pace-assisting", "Spin-assisting")
 WEATHER = ("temperature_c", "humidity_pct", "wind_kmh", "cloud_pct", "rain_mm")
+PHASES = ("Powerplay", "Middle overs", "Death overs")
 WICKET_KINDS = {"bowled", "caught", "caught and bowled", "lbw", "stumped", "hit wicket"}
 ALIASES = {
     "Delhi Daredevils": "Delhi Capitals",
@@ -64,7 +65,7 @@ def venue_key(venue):
     return " ".join(re.findall(r"\w+", venue))
 
 
-def summarize(match, competition, match_id, styles):
+def summarize(match, competition, match_id, styles, include_strategy=False):
     info = match["info"]
     outcome = info["outcome"]
     innings = match.get("innings", [])
@@ -80,7 +81,12 @@ def summarize(match, competition, match_id, styles):
     runs = sum(first.get("penalty_runs", {}).values())
     legal = boundaries = wickets = pace_balls = spin_balls = pace_wickets = spin_wickets = credited = 0
     registry = info.get("registry", {}).get("people", {})
+    if include_strategy:
+        phases = [{key: 0 for key in ("runs", "legal", "pace_balls", "spin_balls",
+                                     "pace_wickets", "spin_wickets")} for _ in PHASES]
     for over in first["overs"]:
+        if include_strategy:
+            phase = phases[0 if over["over"] < 6 else 1 if over["over"] < 15 else 2]
         for ball in over["deliveries"]:
             runs += ball["runs"]["total"]
             extras = ball.get("extras", {})
@@ -99,12 +105,18 @@ def summarize(match, competition, match_id, styles):
             elif style == "spin":
                 spin_balls += fair
                 spin_wickets += bowler_wickets
+            if include_strategy:
+                phase["runs"] += ball["runs"]["total"]
+                phase["legal"] += fair
+                if fair and style in ("pace", "spin"):
+                    phase[f"{style}_balls"] += 1
+                    phase[f"{style}_wickets"] += bowler_wickets
 
     if legal == 0 or (legal != 120 and wickets < 10):
         return None
     batting = first["team"]
     bowling = next(name for name in info["teams"] if name != batting)
-    return {
+    result = {
         "match_id": match_id, "date": info["dates"][0], "competition": competition,
         "venue": info["venue"], "ground": venue_key(info["venue"]),
         "batting": ALIASES.get(batting, batting), "bowling": ALIASES.get(bowling, bowling),
@@ -113,9 +125,21 @@ def summarize(match, competition, match_id, styles):
         "pace_wickets": pace_wickets, "spin_wickets": spin_wickets, "credited": credited,
         "bat_won": int(outcome["winner"] == batting) if "winner" in outcome else np.nan,
     }
+    if include_strategy:
+        toss = info.get("toss", {})
+        toss_team, decision = toss.get("winner"), toss.get("decision")
+        valid_toss = (not toss.get("uncontested") and decision in ("bat", "field")
+                      and toss_team in info["teams"] and (toss_team == batting) == (decision == "bat"))
+        result.update(
+            phases=phases,
+            toss_action=decision if valid_toss else None,
+            toss_team=ALIASES.get(toss_team, toss_team) if valid_toss else None,
+            toss_won_match=int(outcome["winner"] == toss_team) if valid_toss and outcome.get("winner") else np.nan,
+        )
+    return result
 
 
-def read_matches(folder, styles):
+def read_matches(folder, styles, include_strategy=False):
     rows, seen = [], set()
     for competition, filename in ARCHIVES.items():
         with ZipFile(folder / filename) as archive:
@@ -126,7 +150,7 @@ def read_matches(folder, styles):
                 if match_id in seen:
                     continue
                 seen.add(match_id)
-                row = summarize(json.loads(archive.read(member)), competition, match_id, styles)
+                row = summarize(json.loads(archive.read(member)), competition, match_id, styles, include_strategy)
                 if row is not None:
                     rows.append(row)
     return pd.DataFrame(rows).sort_values(["date", "match_id"]).reset_index(drop=True)

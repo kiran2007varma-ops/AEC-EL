@@ -27,6 +27,12 @@ py -3.12 -m venv .venv
 
 Open [http://localhost:8501](http://localhost:8501) on the laptop running the app. The repository includes the trained model in `artifacts/`, so the forecast runs without downloading the training data. For an existing checkout, run `git pull` from the project folder and launch Streamlit again.
 
+The **Pitch profile** shows expected first-innings runs per over and pace and spin wickets per 100 legal deliveries in the powerplay (overs 1–6), middle (7–15), and death (16–20). Independent ridge models learn residuals around historical venue rates using team batting and bowling history. The app also shows the competition average and the number of legal deliveries behind the venue rates. Wicket rates use deliveries with a known bowling style.
+
+In the **Matchup toss simulator**, select the team assumed to win the toss. Two logistic models estimate its chance of winning when it chooses to bat or field. They use recent team form, batting and bowling history, and pre-match venue and phase statistics. The app shows venue counts for both choices, a 90% bootstrap model-fit range for the difference, and flags sparse histories. A tentative lean requires a difference of at least three percentage points and at least five relevant historical examples for each action and each team's form. Historical decisions were observed, so the simulator's estimates can reflect selection effects.
+
+Both features cover IPL and men's T20I. The [strategy evaluation](artifacts/strategy_evaluation.json) compares the profile models with rolling venue rates and the toss models with historical venue win probabilities on later matches. Toss evaluation scores the action actually taken in each held-out match.
+
 For a command-line prediction, supply a date after the model’s calibration period. The app selects a date within that range automatically.
 
 ```powershell
@@ -40,6 +46,12 @@ py -3.12 -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 .venv/Scripts/python.exe fetch_data.py matches
 .venv/Scripts/python.exe train.py
+```
+
+To rebuild the profile and toss models from the same data:
+
+```powershell
+.venv/Scripts/python.exe train_strategy.py
 ```
 
 To test weather, download daily observations for the grounds in `venues.csv` and pass the resulting table to training. The date in each weather row is the local **observation date**. Training joins the previous day’s temperature, humidity, wind, cloud cover and rainfall. The Open-Meteo archive is retrospective reanalysis. At prediction time the optional weather values should come from observations available before the toss. The manual entries in the app are editable examples.

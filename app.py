@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from cricket_data import ARCHIVES, WEATHER
+from match_strategy import STRATEGY_MODEL, strategy_snapshot
 from predict import DEFAULT_MODEL, forecast
 
 
@@ -22,11 +23,57 @@ def load_model():
     return joblib.load(DEFAULT_MODEL)
 
 
+@st.cache_resource
+def load_strategy_model():
+    return joblib.load(STRATEGY_MODEL)
+
+
+def show_strategy(snapshot, competition, evidence):
+    st.subheader("Pitch profile")
+    st.caption("First-innings estimates by phase. Values in parentheses show the difference from the recent competition average.")
+    columns = {"scoring": "Runs per over", "pace": "Pace wickets / 100 balls",
+               "spin": "Spin wickets / 100 balls"}
+    st.dataframe(pd.DataFrame([
+        {"Phase": phase["phase"], **{
+            title: f"{phase[key]:.1f} ({phase[key] - phase[f'typical_{key}']:+.1f})"
+            for key, title in columns.items()
+        }} for phase in snapshot["profile"]
+    ]), hide_index=True)
+    with st.expander("Delivery counts behind the venue history"):
+        st.dataframe(pd.DataFrame([
+            {"Phase": phase["phase"], "Legal balls": phase["scoring_balls"],
+             "Pace balls": phase["pace_balls"], "Spin balls": phase["spin_balls"]}
+            for phase in snapshot["profile"]
+        ]), hide_index=True)
+
+    toss = snapshot["toss"]
+    st.subheader("Matchup toss simulator")
+    st.caption(f"Estimated chance of {toss['team']} beating {toss['opponent']} if {toss['team']} wins the toss.")
+    bat, field = st.columns(2)
+    for column, action, title in ((bat, "bat", "Bat first"), (field, "field", "Field first")):
+        column.metric(title, f"{toss['probabilities'][action]:.1%}")
+        column.caption(f"Venue sample · {toss['venue_counts'][action]} times the toss winner chose this option")
+    form_counts = " · ".join(f"{team} {count}" for team, count in toss["team_counts"].items())
+    st.caption(f"Recent decisive matches used for team form · {form_counts}")
+    low, high = toss["edge_range"]
+    st.caption(f"Bat-first edge · {100 * toss['edge']:+.1f} percentage points. "
+               f"90% model-fit range {100 * low:+.1f} to {100 * high:+.1f} points. "
+               "Estimates use historical choices and can reflect differences in who chose to bat or field.")
+    actions = {"bat": "bat first", "field": "field first"}
+    weaker = [actions[row["action"]] for row in evidence.get("toss", [])
+              if row["competition"] == competition and row["model_brier"] >= row["venue_brier"]]
+    if weaker:
+        st.caption(f"The venue baseline matched or beat the model for {' and '.join(weaker)} "
+                   f"in later {competition} matches.")
+
+
 if not DEFAULT_MODEL.exists():
     st.error("Run train.py to create the pitch model before opening the app.")
     st.stop()
 
 model = load_model()
+strategy_report = STRATEGY_MODEL.with_name("strategy_evaluation.json")
+strategy_evidence = (json.loads(strategy_report.read_text(encoding="utf-8")) if strategy_report.exists() else {})
 predict_tab, evaluation_tab = st.tabs(["Forecast", "Model evaluation"])
 
 with predict_tab:
@@ -45,6 +92,9 @@ with predict_tab:
     team_a_col, team_b_col = st.columns(2)
     team_a = team_a_col.selectbox("Team A", team_options, index=len(team_options) - 1)
     team_b = team_b_col.selectbox("Team B", team_options, index=len(team_options) - 2)
+    strategy_ready = STRATEGY_MODEL.exists()
+    captain = (st.selectbox("Assume this team wins the toss", list(dict.fromkeys((team_a, team_b))))
+               if strategy_ready else team_a)
 
     weather_models = any(name.endswith(" + weather") for name in (
         model["classifier"]["name"], model["regressor"]["name"]))
@@ -69,6 +119,8 @@ with predict_tab:
         try:
             with st.spinner("Computing the forecast"):
                 result = forecast(model, day.isoformat(), competition, venue, [team_a, team_b], weather, explain)
+                snapshot = (strategy_snapshot(load_strategy_model(), day.isoformat(), competition, venue,
+                                              [team_a, team_b], captain) if strategy_ready else None)
         except ValueError as error:
             st.error(str(error))
         else:
@@ -78,12 +130,16 @@ with predict_tab:
             low, high = result["score_range"]
             second.caption(f"Estimated score range · {low}–{high} runs")
             strategy = result["strategy"]
-            third.metric("Toss suggestion", strategy["suggestion"])
-            if strategy["matches"]:
+            if snapshot:
+                third.metric("Toss suggestion", snapshot["toss"]["suggestion"])
+                third.caption(f"If {captain} wins the toss")
+            elif strategy["matches"]:
+                third.metric("Historical toss suggestion", strategy["suggestion"])
                 scope = " with this pitch label" if strategy["same_pitch_category"] else ""
                 third.caption(f"Batting first won {strategy['bat_first_wins']} of {strategy['matches']} "
                               f"decisive recent matches{scope} at this venue in this competition.")
             else:
+                third.metric("Historical toss suggestion", strategy["suggestion"])
                 third.caption("No decisive earlier matches at this venue in this competition.")
             st.caption(f"Venue history used · {result['venue_recent_matches']} eligible matches before {day:%d %b %Y}")
 
@@ -99,8 +155,9 @@ with predict_tab:
                         {"Feature": name.replace("_", " ").capitalize(), "Impact (pp)": round(100 * value, 2)}
                         for name, value in result["shap_drivers"].items()
                     ]), hide_index=True)
-            st.caption("Pitch categories are inferred from match outcomes and bowling styles. "
-                       "Toss guidance uses historical venue results.")
+            st.caption("Pitch categories are inferred from match outcomes and bowling styles.")
+            if snapshot:
+                show_strategy(snapshot, competition, strategy_evidence)
 
 with evaluation_tab:
     report = json.loads(DEFAULT_MODEL.with_name("evaluation.json").read_text(encoding="utf-8"))
@@ -136,3 +193,21 @@ with evaluation_tab:
         ]), hide_index=True)
         st.caption("Confusion matrix · rows are observed proxy labels and columns are predictions")
         st.dataframe(pd.DataFrame(champion["confusion_matrix"], index=classes, columns=classes))
+
+    if strategy_evidence:
+        with st.expander("Pitch profile and toss simulator evaluation"):
+            st.caption(f"Later matches from {strategy_evidence['test_from']} through {strategy_evidence['test_through']}. "
+                       "Lower error and Brier scores are better.")
+            profiles = pd.DataFrame(strategy_evidence["profile"])
+            st.dataframe(profiles.loc[profiles["competition"].eq(competition),
+                                      ["phase", "metric", "innings", "model_mae", "venue_mae"]]
+                         .rename(columns={"phase": "Phase", "metric": "Metric", "innings": "Innings",
+                                          "model_mae": "Model MAE", "venue_mae": "Venue MAE"}).round(3),
+                         hide_index=True)
+            scenarios = pd.DataFrame(strategy_evidence["toss"])
+            st.dataframe(scenarios.loc[scenarios["competition"].eq(competition),
+                                       ["action", "matches", "model_brier", "venue_brier"]]
+                         .rename(columns={"action": "Toss choice", "matches": "Matches",
+                                          "model_brier": "Model Brier", "venue_brier": "Venue Brier"}).round(3),
+                         hide_index=True)
+            st.caption("Only the chosen action has an observed match result in the evaluation.")
